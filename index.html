@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <!-- Pinch-zoom intentionally allowed — Arabic diacritics deserve magnification. -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="Noor — A reverent Islamic companion: Quran, 99 Names of Allah, wisdom, and remembrance.">
+  <meta name="description" content="Noor — the Qurʾān, indexed by how you feel. Verses for anxiety, grief, gratitude and more, with the 99 Names, hadith, and daily remembrance. Private, ad-free, works offline.">
   <meta name="theme-color" content="#0A0F0D">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,12 +16,12 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Noor">
   <meta property="og:title" content="Noor — نور">
-  <meta property="og:description" content="A reverent Islamic companion: the Quran, the 99 Names, and remembrance. Quiet, private, ad-free.">
+  <meta property="og:description" content="The Qurʾān, indexed by how you feel — a verse for the moment you're in. Plus the 99 Names, hadith, and remembrance. Quiet, private, ad-free, offline.">
   <meta property="og:url" content="https://themra99.github.io/noor/">
   <meta property="og:image" content="https://themra99.github.io/noor/assets/icon.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Noor — نور">
-  <meta name="twitter:description" content="A reverent Islamic companion: the Quran, the 99 Names, and remembrance. Quiet, private, ad-free.">
+  <meta name="twitter:description" content="The Qurʾān, indexed by how you feel — a verse for the moment you're in. Plus the 99 Names, hadith, and remembrance. Quiet, private, ad-free, offline.">
   <meta name="twitter:image" content="https://themra99.github.io/noor/assets/icon.png">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%230A0F0D'/><text x='50' y='62' text-anchor='middle' font-family='Inter,sans-serif' font-weight='900' font-size='44' fill='%23C9A961' letter-spacing='-2'>N</text></svg>">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -446,6 +446,18 @@
       transition: all var(--d-q) var(--e-out);
     }
     .btn-icon:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+
+    /* Emotion-first "How are you feeling?" front-door tiles */
+    .feel-tile {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 16px; min-height: 56px;
+      border: 1px solid var(--rule); border-radius: 4px;
+      background: transparent; text-align: left; cursor: pointer;
+      transition: border-color var(--d-q) var(--e-out), transform var(--d-q) var(--e-out);
+    }
+    .feel-tile:hover, .feel-tile:active { border-color: var(--accent); transform: translateY(-1px); }
+    .feel-tile-en { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+    .feel-tile-ar { font-size: 20px; color: var(--accent); direction: rtl; line-height: 1; }
 
     /* ===== HOVER STRIKE ===== */
     .hv-strike {
@@ -1098,6 +1110,21 @@
 
         <div class="rule mt-2 mb-6"></div>
 
+        <!-- Emotion-first front door — the fastest path to a verse for the moment you're in -->
+        <div class="mb-7">
+          <div class="flex items-baseline justify-between mb-3">
+            <p class="kicker" style="color:var(--accent)">HOW ARE YOU FEELING?</p>
+            <button @click="go('solace')" class="label hv-strike" style="color:var(--text-3)">ALL FEELINGS ↗</button>
+          </div>
+          <div class="rule-thick mb-4"></div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button v-for="f in FEELING_DOOR" :key="f.id" @click="feelSolace(f.id)" class="feel-tile" :aria-label="'Verses for when you feel ' + f.label.toLowerCase()">
+              <span class="feel-tile-en">{{f.label}}</span>
+              <span class="feel-tile-ar f-ar">{{f.ar}}</span>
+            </button>
+          </div>
+        </div>
+
         <!-- Friday gentle reminder — Surah al-Kahf -->
         <div v-if="isFriday" @click="openReader(18)" class="block-invert mb-7" style="cursor:pointer">
           <p class="kicker" style="color:var(--accent)">FRIDAY · ٱلْجُمُعَة</p>
@@ -1692,7 +1719,10 @@
                 OPEN IN READER
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M5 12h14M13 6l6 6-6 6"/></svg>
               </button>
-              <button @click="openVerseDetail(s)" class="label hv-strike" style="color:var(--text-3)">DETAIL ↗</button>
+              <div class="flex items-center gap-4">
+                <button @click="shareVerse(s)" class="label hv-strike" style="color:var(--text-3)" aria-label="Share this verse as an image">SHARE ↗</button>
+                <button @click="openVerseDetail(s)" class="label hv-strike" style="color:var(--text-3)">DETAIL ↗</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1882,14 +1912,14 @@
           <div>
             <p class="kicker mb-3" style="color:var(--accent)">WHAT'S INSIDE</p>
             <div class="space-y-2.5" style="font-size:14px;color:var(--text-2);line-height:1.65">
-              <p>· The full Qurʾān — 114 sūrahs, Uthmani text, transliteration, Sahīḥ International translation, audio from five reciters.</p>
+              <p>· The full Qurʾān — 114 sūrahs, Uthmani text (Ḥafṣ ʿan ʿĀṣim), transliteration, and the meaning rendered in English by Dr. Mustafa Khattab (<em>The Clear Quran</em>), with recitation from five reciters.</p>
               <p>· The 99 Names of Allah — Asmāʾ ul-Ḥusnā.</p>
               <p>· Themed Qurʾānic wisdom — patience, gratitude, mercy, faith, prayer, hope, knowledge, humility, charity, justice.</p>
               <p>· Forty Hadith with Arabic, transliteration, English, narrator, source.</p>
               <p>· Twenty-five prophets — from Ādam to Muḥammad ﷺ.</p>
               <p>· Eighty-nine figures of Islam — companions, women, scholars, warriors, polymaths, Qurʾānic figures.</p>
               <p>· Seventeen events from the Seerah of the Prophet ﷺ.</p>
-              <p>· Solace — verses for the heart, organised by 19 emotional states.</p>
+              <p>· Solace — verses for the heart, organised by how you feel.</p>
               <p>· Adhkār — the morning and evening Sunnah remembrance with tap-to-count.</p>
               <p>· Duʿāʾ — authentic prophetic supplications by occasion.</p>
               <p>· Tasbīḥ — the simple counter, three phases.</p>
@@ -1899,10 +1929,35 @@
           <div class="rule-soft"></div>
 
           <div>
-            <p class="kicker mb-3" style="color:var(--accent)">A NOTE ON AUTHENTICITY</p>
+            <p class="kicker mb-3" style="color:var(--accent)">SOURCES &amp; AUTHENTICITY</p>
+            <div class="space-y-3" style="font-size:14px;color:var(--text-2);line-height:1.7">
+              <p><strong style="color:var(--text)">Qurʾān.</strong> The standard Uthmani muṣḥaf in the riwāyah of Ḥafṣ ʿan ʿĀṣim, from the Quran.com / Tanzil text.</p>
+              <p><strong style="color:var(--text)">Translation.</strong> The English is <em>The Clear Quran</em> by Dr. Mustafa Khattab — a translation of the <em>meaning</em>, not the Qurʾān itself. No translation is the Book; for rulings (fiqh) return to qualified scholars.</p>
+              <p><strong style="color:var(--text)">Recitation.</strong> Five reciters, all in the Ḥafṣ riwāyah, streamed from EveryAyah.</p>
+              <p><strong style="color:var(--text)">Hadith.</strong> Drawn from Bukhārī, Muslim, Abū Dāwūd, Tirmidhī, Aḥmad, Nasāʾī, and Ibn Mājah — the collection and narrator are named on every entry. The core forty are An-Nawawī's, ṣaḥīḥ or ḥasan; weak or fabricated reports are avoided. If you find a grading or attribution error, please tell me (below).</p>
+              <p><strong style="color:var(--text)">Adhkār &amp; duʿāʾ.</strong> From Ḥiṣn al-Muslim and the authentic Sunnah.</p>
+              <p><strong style="color:var(--text)">Solace by emotion.</strong> Grouping verses under a feeling is <em>tadabbur</em> (reflection), not <em>tafsīr</em> (ruling). A verse placed under "anxiety" is a comfort to turn toward — never a claim that the āyah is only "about" anxiety. The reference is always shown; read it in its context.</p>
+              <p><strong style="color:var(--text)">Lives &amp; Seerah.</strong> Prophet stories, figures, and seerah events are summarised respectfully but are not formal scholarship — verify before you teach from them.</p>
+            </div>
+          </div>
+
+          <div class="rule-soft"></div>
+
+          <div>
+            <p class="kicker mb-3" style="color:var(--accent)">WHO MADE THIS</p>
             <p class="f-body" style="font-size:14px;color:var(--text-2);line-height:1.7">
-              The Qurʾān text is the standard Uthmani Hafs muṣḥaf, served live through the Quran.com API. Translations are interpretations — for fiqh, return to scholars. Hadith are drawn from Bukhārī, Muslim, Abū Dāwūd, Tirmidhī, Aḥmad, Nasāʾī, Ibn Mājah; sources are noted on every entry. Adhkār are from Ḥiṣn al-Muslim. Biographical entries are summarised respectfully but are not works of formal scholarship — verify what you intend to teach.
+              Noor is built and maintained by <strong style="color:var(--text)">Muneer Ahmed</strong> — one person, in his own time, as sadaqa jāriya. It is not the work of a company or an institution, and it carries no formal scholarly certification (ijāza). It leans on the established, published sources named above rather than on my own authority. Should a teacher or scholar review it and agree to be named, that endorsement will appear here.
             </p>
+          </div>
+
+          <div class="rule-soft"></div>
+
+          <div>
+            <p class="kicker mb-3" style="color:var(--accent)">FOUND A MISTAKE?</p>
+            <p class="f-body" style="font-size:14px;color:var(--text-2);line-height:1.7">
+              Correcting an error in the Book, a hadith, or a translation is a service to everyone who reads after you — and a weight lifted from the one who wrote it. If something is wrong, please report it:
+            </p>
+            <p class="mt-3" style="font-size:13px"><a href="https://github.com/TheMRA99/noor/issues" target="_blank" rel="noopener" style="color:var(--accent);border-bottom:1px solid rgba(201,169,97,0.35);text-decoration:none">Report a correction on GitHub →</a></p>
           </div>
 
           <div class="rule-soft"></div>
@@ -1910,7 +1965,7 @@
           <div>
             <p class="kicker mb-3" style="color:var(--accent)">PRIVACY</p>
             <p class="f-body" style="font-size:14px;color:var(--text-2);line-height:1.7">
-              Everything stays on your device. No accounts, no tracking, no analytics. Your name, bookmarks, last-read position, theme, and adhkār progress live in your browser's localStorage. The Qurʾān API is read-only and anonymous. The audio CDN is served by EveryAyah.
+              Everything stays on your device. No accounts, no tracking, no analytics. Your name, bookmarks, last-read position, theme, and adhkār progress live in your browser's own storage. The Qurʾān API is read-only and anonymous. The audio CDN is served by EveryAyah. There is nothing to sell because there is nothing collected — your worship is not monetised, watched, or measured.
             </p>
             <p class="mt-3" style="font-size:13px"><a href="./privacy.html" style="color:var(--accent);border-bottom:1px solid rgba(201,169,97,0.35);text-decoration:none">Read the full privacy policy →</a></p>
           </div>
@@ -2113,6 +2168,27 @@
           <svg class="w-4 h-4 flex-shrink-0" style="color:var(--text-3)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M9 5l7 7-7 7"/></svg>
         </button>
 
+        <!-- Data portability — carry your companion to a new device -->
+        <p class="kicker mb-3 mt-8" style="color:var(--text-3)">YOUR DATA</p>
+        <div class="divide-y-rules" style="border-top:1px solid var(--rule);border-bottom:1px solid var(--rule-soft)">
+          <button @click="exportData" class="w-full flex items-center gap-4 py-4 text-left hv-strike">
+            <div class="flex-1 min-w-0">
+              <p class="f-display" style="font-size:16px;font-weight:600;color:var(--text)">Back up my data</p>
+              <p class="text-xs mt-1" style="color:var(--text-3)">SAVE A FILE — NAME, BOOKMARKS, PROGRESS</p>
+            </div>
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--text-3)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14"/></svg>
+          </button>
+          <button @click="triggerImport" class="w-full flex items-center gap-4 py-4 text-left hv-strike">
+            <div class="flex-1 min-w-0">
+              <p class="f-display" style="font-size:16px;font-weight:600;color:var(--text)">Restore from a backup</p>
+              <p class="text-xs mt-1" style="color:var(--text-3)">IMPORT A FILE FROM ANOTHER DEVICE</p>
+            </div>
+            <svg class="w-4 h-4 flex-shrink-0" style="color:var(--text-3)" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M12 21V9m0 0l-4 4m4-4l4 4M5 3h14"/></svg>
+          </button>
+        </div>
+        <p class="text-xs mt-2" style="color:var(--text-4);line-height:1.5">Everything lives on your device — there's no account. Back up before you clear your browser or switch phones.</p>
+        <input id="noorImport" type="file" accept="application/json,.json" @change="importData" style="display:none">
+
         <button @click="showDeleteConfirm=true" class="mt-8 btn btn-block" style="background:transparent;color:#E15554;border-color:#E15554">
           CLEAR ALL DATA
         </button>
@@ -2227,6 +2303,10 @@
           <button v-if="selectedVerse.surahId" @click="vt(()=>{openReaderAt(selectedVerse.surahId, selectedVerse.ayah);selectedVerse=null})" class="btn btn-block">
             OPEN IN READER
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="square" d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+          <button @click="shareVerse(selectedVerse)" class="btn btn-ghost btn-block mt-3">
+            SHARE AS IMAGE
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="square" stroke-linejoin="round" d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
           </button>
         </div>
       </div>
@@ -3948,6 +4028,19 @@ var SOLACE_THEMES = [
   {id:'anger',      label:'Anger',       ar:'ٱلْغَضَب',          kicker:'TO COOL WHAT BURNS'},
   {id:'joy',        label:'Joy',         ar:'ٱلْفَرَح',           kicker:'WHEN THE HEART IS LIGHT'},
   {id:'love',       label:'Love',        ar:'ٱلْمَحَبَّة',        kicker:'OF ALLAH · OF ONE ANOTHER'}
+];
+
+/* The emotion-first "front door" on Home — a small, warm subset of feelings
+   that routes straight into Solace. The full 24 live on the Solace page. */
+var FEELING_DOOR = [
+  {id:'anxiety',   label:'Anxious',  ar:'ٱلْقَلَق'},
+  {id:'grief',     label:'Grieving', ar:'ٱلْحُزْن'},
+  {id:'fear',      label:'Afraid',   ar:'ٱلْخَوْف'},
+  {id:'nearness',  label:'Alone',    ar:'ٱلْقُرْب'},
+  {id:'hardship',  label:'Weary',    ar:'ٱلشِّدَّة'},
+  {id:'gratitude', label:'Grateful', ar:'ٱلشُّكْر'},
+  {id:'guidance',  label:'Lost',     ar:'ٱلْهِدَايَة'},
+  {id:'anger',     label:'Angry',    ar:'ٱلْغَضَب'}
 ];
 
 var SOLACE_DB = [
@@ -6136,6 +6229,8 @@ V.createApp({
     function jumpToBookmark(bm) { openReaderAt(bm.surahId, parseInt(bm.verse_key.split(':')[1], 10)); }
 
     function openVerseDetail(w) { vt(function () { selectedVerse.value = w; }); }
+    /* Emotion front door → jump straight into that Solace theme. */
+    function feelSolace(id) { solaceTheme.value = id; solaceSearch.value = ''; go('solace'); }
 
     function openRandomVerse() {
       // Curated pool of meaningful verses (drawn from Daily, Wisdom, and Solace)
@@ -6201,6 +6296,7 @@ V.createApp({
         }
       } catch (e) {}
       applyTheme();
+      requestPersistence();  // ask the browser not to evict our storage
       if (profile.value.name) page.value = 'home';
       else page.value = 'onboarding';
     }
@@ -6230,6 +6326,156 @@ V.createApp({
       tasbihPhase.value = 0;
       showDeleteConfirm.value = false;
       page.value = 'onboarding';
+    }
+
+    /* ===== BACKUP / RESTORE — durability without accounts or servers.
+       A companion you lose is not a companion. localStorage can be cleared
+       by the user, or (on a non-installed iOS PWA) evicted after inactivity,
+       so let people carry their own data by hand to a new phone. ===== */
+    var NOOR_KEYS = ['noor_profile','noor_bookmarks','noor_last','noor_theme','noor_prefs','noor_arabic_size','noor_adhkar','noor_tasbih'];
+    function requestPersistence() {
+      try {
+        if (navigator.storage && navigator.storage.persist) {
+          navigator.storage.persisted().then(function (already) {
+            if (!already) navigator.storage.persist();
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }
+    function exportData() {
+      try {
+        save(); // flush current reactive state to storage first
+        var data = { app: 'noor', version: 1, exportedAt: new Date().toISOString(), store: {} };
+        NOOR_KEYS.forEach(function (k) {
+          var v = localStorage.getItem(k);
+          if (v !== null) data.store[k] = v;
+        });
+        var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = 'noor-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showMsg('BACKUP SAVED');
+      } catch (e) { showMsg('BACKUP FAILED'); }
+    }
+    function triggerImport() { var el = document.getElementById('noorImport'); if (el) el.click(); }
+    function importData(ev) {
+      var file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var data = JSON.parse(reader.result);
+          var store = (data && data.store) ? data.store : data; // tolerate a raw key→value map
+          var wrote = 0;
+          NOOR_KEYS.forEach(function (k) {
+            if (store[k] !== undefined && store[k] !== null) {
+              localStorage.setItem(k, typeof store[k] === 'string' ? store[k] : JSON.stringify(store[k]));
+              wrote++;
+            }
+          });
+          if (!wrote) { showMsg('NOTHING TO RESTORE'); return; }
+          load();  // re-hydrate every reactive value from storage
+          showMsg('RESTORED · ' + wrote + ' ITEMS');
+        } catch (e) { showMsg('INVALID BACKUP FILE'); }
+      };
+      reader.readAsText(file);
+      ev.target.value = ''; // allow re-selecting the same file later
+    }
+
+    /* ===== SHARE AS IMAGE — the one thing that lets a private, on-device app
+       travel. Renders a verse to a branded card and hands it to the native
+       share sheet (or downloads it). The watermark URL is the only backlink
+       into WhatsApp / Stories, where link previews never render. ===== */
+    function _wrapLines(ctx, text, maxWidth) {
+      var words = String(text || '').split(/\s+/);
+      var lines = [], line = '';
+      for (var i = 0; i < words.length; i++) {
+        var test = line ? line + ' ' + words[i] : words[i];
+        if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = words[i]; }
+        else { line = test; }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+    function shareVerse(v) {
+      if (!v) return;
+      try {
+        showMsg('PREPARING CARD…');
+        var css = getComputedStyle(document.documentElement);
+        var bg = (css.getPropertyValue('--bg-invert') || '#0A0F0D').trim();
+        var gold = (css.getPropertyValue('--accent') || '#C9A961').trim();
+        var cream = (css.getPropertyValue('--fg-invert') || '#F5F0E1').trim();
+        var W = 1080, H = 1350, pad = 110, maxW = W - pad * 2;
+        var canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext('2d');
+
+        function draw() {
+          ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = gold; ctx.lineWidth = 3; ctx.strokeRect(44, 44, W - 88, H - 88);
+
+          var themeLabel = '';
+          if (v.theme) { var t = SOLACE_THEMES.find(function (x) { return x.id === v.theme; }); if (t) themeLabel = 'WHEN YOU FEEL ' + t.label.toUpperCase(); }
+          var ref = (v.reference || '').replace('Quran ', 'QURʾĀN ').toUpperCase();
+
+          ctx.textAlign = 'center';
+          ctx.direction = 'ltr'; ctx.fillStyle = gold;
+          ctx.font = '600 30px "Space Grotesk", Inter, sans-serif';
+          ctx.fillText(themeLabel || 'A VERSE FOR THIS MOMENT', W / 2, 158);
+          ctx.fillStyle = cream; ctx.font = '500 26px Inter, sans-serif';
+          ctx.fillText(ref, W / 2, 204);
+
+          // Arabic (shrink to fit width)
+          var y = 330, arSize = 66, arLines;
+          do {
+            ctx.font = '400 ' + arSize + 'px "Amiri Quran", "Amiri", serif';
+            arLines = _wrapLines(ctx, v.arabic, maxW); arSize -= 4;
+          } while (arLines.length > 4 && arSize > 40);
+          ctx.direction = 'rtl'; ctx.fillStyle = cream;
+          arLines.forEach(function (ln) { ctx.fillText(ln, W / 2, y); y += arSize + 30; });
+
+          y += 14; ctx.strokeStyle = gold; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(W / 2 - 60, y); ctx.lineTo(W / 2 + 60, y); ctx.stroke();
+          y += 70;
+
+          // Translation (hero) — shrink font until it fits the space above the watermark
+          ctx.direction = 'ltr'; ctx.fillStyle = cream;
+          var trSize = 48, trLines, lh;
+          do {
+            ctx.font = '500 ' + trSize + 'px "Space Grotesk", Inter, sans-serif';
+            trLines = _wrapLines(ctx, '“' + (v.translation || '') + '”', maxW);
+            lh = trSize + 16; trSize -= 3;
+          } while (trLines.length * lh > (H - y - 230) && trSize > 26);
+          trLines.forEach(function (ln) { ctx.fillText(ln, W / 2, y); y += lh; });
+
+          ctx.fillStyle = gold; ctx.font = '700 42px "Space Grotesk", Inter, sans-serif';
+          ctx.fillText('NOOR', W / 2, H - 150);
+          ctx.fillStyle = cream; ctx.font = '400 26px Inter, sans-serif';
+          ctx.fillText('themra99.github.io/noor', W / 2, H - 106);
+
+          canvas.toBlob(function (blob) {
+            if (!blob) { showMsg('COULD NOT CREATE IMAGE'); return; }
+            var file = new File([blob], 'noor-verse.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+              navigator.share({ files: [file], text: (v.translation || '') + ' — ' + (v.reference || '') })
+                .then(function () { showMsg('SHARED'); }).catch(function () {});
+            } else {
+              var url = URL.createObjectURL(blob);
+              var a = document.createElement('a'); a.href = url; a.download = 'noor-verse.png';
+              document.body.appendChild(a); a.click(); document.body.removeChild(a);
+              setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+              showMsg('IMAGE SAVED');
+            }
+          }, 'image/png');
+        }
+
+        if (document.fonts && document.fonts.load) {
+          Promise.all([document.fonts.load('66px "Amiri Quran"'), document.fonts.load('500 48px "Space Grotesk"')])
+            .catch(function () {}).then(function () { draw(); });
+        } else { draw(); }
+      } catch (e) { showMsg('SHARE FAILED'); }
     }
 
     function showMsg(msg) {
@@ -6323,6 +6569,7 @@ V.createApp({
       HADITH_DB: HADITH_DB, STORIES_DB: STORIES_DB,
       FIGURES_DB: FIGURES_DB, FIGURE_CATEGORIES: FIGURE_CATEGORIES, SEERAH_DB: SEERAH_DB,
       SOLACE_THEMES: SOLACE_THEMES, SOLACE_DB: SOLACE_DB,
+      FEELING_DOOR: FEELING_DOOR, feelSolace: feelSolace,
       ADHKAR_MORNING_DB: ADHKAR_MORNING_DB, ADHKAR_EVENING_DB: ADHKAR_EVENING_DB,
       DUA_DB: DUA_DB, DUA_CATEGORIES: DUA_CATEGORIES,
       adhkarTime: adhkarTime, adhkarProgress: adhkarProgress, adhkarList: adhkarList,
@@ -6340,8 +6587,9 @@ V.createApp({
       playAyah: playAyah, toggleAudio: toggleAudio, stopAudio: stopAudio, cycleVerseRepeat: cycleVerseRepeat,
       isBookmarked: isBookmarked, toggleBookmark: toggleBookmark, removeBookmark: removeBookmark,
       jumpToBookmark: jumpToBookmark, openVerseDetail: openVerseDetail,
-      openRandomVerse: openRandomVerse, shareAyah: shareAyah,
-      save: save, savePrefs: savePrefs, finishSetup: finishSetup, clearAll: clearAll
+      openRandomVerse: openRandomVerse, shareAyah: shareAyah, shareVerse: shareVerse,
+      save: save, savePrefs: savePrefs, finishSetup: finishSetup, clearAll: clearAll,
+      exportData: exportData, importData: importData, triggerImport: triggerImport
     };
   }
 }).mount('#app');
