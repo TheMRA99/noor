@@ -459,11 +459,18 @@
     .feel-tile-en { font-family: 'Space Grotesk', 'Inter', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
     .feel-tile-ar { font-size: 20px; color: var(--accent); direction: rtl; line-height: 1; }
 
+    /* Translators' [bracketed] clarifications: kept verbatim, shown lighter
+       so the sentence reads cleanly. */
+    .tr-br { opacity: 0.55; }
+
     /* ===== HOVER STRIKE ===== */
     .hv-strike {
       position: relative;
       display: inline-block;
     }
+    /* .hv-strike loads after Tailwind, so it was silently overriding .flex on
+       "LABEL →" buttons and dropping the arrow onto its own line. Keep them flex. */
+    .hv-strike.flex { display: inline-flex; }
     .hv-strike::after {
       content: ''; position: absolute; left: 0; top: 50%;
       width: 0; height: 1.5px; background: currentColor;
@@ -852,7 +859,10 @@
     /* Safe area */
     .safe-top { padding-top: env(safe-area-inset-top); }
     .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
-    .safe-x { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+    /* max() keeps main's 20px gutter (px-5) — a bare env() is 0 on portrait
+       phones and was overriding px-5, so content ran edge-to-edge. Notched
+       landscape devices still get the larger inset. */
+    .safe-x { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
     /* Main content offset must clear the fixed header (≈60px tall + the
        device's status-bar safe-area). pt-20 alone (80px) was clipping
        the top of mastheads on notched/cutout phones. */
@@ -1367,7 +1377,7 @@
             </p>
             <p v-if="prefs.showTranslit && v.transliteration" class="translit-text mt-3">{{v.transliteration}}</p>
             <div class="rule-gold w-12 my-4"></div>
-            <p class="f-display leading-snug" style="font-size:16px;font-weight:500;letter-spacing:-0.01em;color:var(--text-2)">{{stripHtml(v.translation)}}</p>
+            <p class="f-display leading-snug" style="font-size:16px;font-weight:500;letter-spacing:-0.01em;color:var(--text-2)" v-html="trHtml(v.translation)"></p>
 
             <div class="rule-soft mt-5 mb-3"></div>
             <div class="flex items-center gap-2">
@@ -1912,7 +1922,7 @@
           <div>
             <p class="kicker mb-3" style="color:var(--accent)">WHAT'S INSIDE</p>
             <div class="space-y-2.5" style="font-size:14px;color:var(--text-2);line-height:1.65">
-              <p>· The full Qurʾān — 114 sūrahs, Uthmani text (Ḥafṣ ʿan ʿĀṣim), transliteration, and the meaning rendered in English by Dr. Mustafa Khattab (<em>The Clear Quran</em>), with recitation from five reciters.</p>
+              <p>· The full Qurʾān — 114 sūrahs, Uthmani text (Ḥafṣ ʿan ʿĀṣim), transliteration, the meaning in English (<em>Saheeh International</em>), and recitation from five reciters.</p>
               <p>· The 99 Names of Allah — Asmāʾ ul-Ḥusnā.</p>
               <p>· Themed Qurʾānic wisdom — patience, gratitude, mercy, faith, prayer, hope, knowledge, humility, charity, justice.</p>
               <p>· Forty Hadith with Arabic, transliteration, English, narrator, source.</p>
@@ -1920,6 +1930,7 @@
               <p>· Eighty-nine figures of Islam — companions, women, scholars, warriors, polymaths, Qurʾānic figures.</p>
               <p>· Seventeen events from the Seerah of the Prophet ﷺ.</p>
               <p>· Solace — verses for the heart, organised by how you feel.</p>
+              <p>· Signs — verses on the natural world, from the bee to the deep sea, offered for reflection.</p>
               <p>· Adhkār — the morning and evening Sunnah remembrance with tap-to-count.</p>
               <p>· Duʿāʾ — authentic prophetic supplications by occasion.</p>
               <p>· Tasbīḥ — the simple counter, three phases.</p>
@@ -1932,7 +1943,7 @@
             <p class="kicker mb-3" style="color:var(--accent)">SOURCES &amp; AUTHENTICITY</p>
             <div class="space-y-3" style="font-size:14px;color:var(--text-2);line-height:1.7">
               <p><strong style="color:var(--text)">Qurʾān.</strong> The standard Uthmani muṣḥaf in the riwāyah of Ḥafṣ ʿan ʿĀṣim, from the Quran.com / Tanzil text.</p>
-              <p><strong style="color:var(--text)">Translation.</strong> The English is <em>The Clear Quran</em> by Dr. Mustafa Khattab — a translation of the <em>meaning</em>, not the Qurʾān itself. No translation is the Book; for rulings (fiqh) return to qualified scholars.</p>
+              <p><strong style="color:var(--text)">Translation.</strong> The English in the reader is <em>Saheeh International</em> — a translation of the <em>meaning</em>, not the Qurʾān itself. Words in [square brackets] are the translators' own clarifications of what the Arabic implies; Noor shows them in a lighter tone. The short verses in Solace, Wisdom and the Verse of the Day are concise renderings drawn from established translations — open any of them in the Reader for the full text. No translation is the Book; for rulings (fiqh) return to qualified scholars.</p>
               <p><strong style="color:var(--text)">Recitation.</strong> Five reciters, all in the Ḥafṣ riwāyah, streamed from EveryAyah.</p>
               <p><strong style="color:var(--text)">Hadith.</strong> Drawn from Bukhārī, Muslim, Abū Dāwūd, Tirmidhī, Aḥmad, Nasāʾī, and Ibn Mājah — the collection and narrator are named on every entry. The core forty are An-Nawawī's, ṣaḥīḥ or ḥasan; weak or fabricated reports are avoided. If you find a grading or attribution error, please tell me (below).</p>
               <p><strong style="color:var(--text)">Adhkār &amp; duʿāʾ.</strong> From Ḥiṣn al-Muslim and the authentic Sunnah.</p>
@@ -1998,6 +2009,55 @@
         </div>
       </div>
 
+      <!-- ================= SIGNS IN CREATION ================= -->
+      <div v-if="page==='signs'" class="page-enter">
+        <div class="masthead">
+          <p class="kicker" style="color:var(--text-3)">THE QURʾĀN &amp; THE NATURAL WORLD</p>
+          <h2 class="display display-lg mt-2" style="color:var(--text)">Signs<span class="text-accent">.</span></h2>
+          <p class="f-ar text-accent masthead-ar" style="top:40px">آيَات</p>
+        </div>
+        <div class="rule-thick mb-6"></div>
+
+        <!-- Epigraph: 41:53 -->
+        <div class="mb-7">
+          <p class="sacred-text size-sm mb-3" dir="rtl" lang="ar">{{SIGNS_EPIGRAPH.arabic}}</p>
+          <p class="f-display italic leading-snug" style="font-size:17px;font-weight:500;color:var(--text-2);line-height:1.55" v-html="'&ldquo;' + trHtml(SIGNS_EPIGRAPH.translation) + '&rdquo;'"></p>
+          <p class="kicker mt-2" style="color:var(--text-3)">QURʾĀN 41:53</p>
+        </div>
+
+        <!-- Framing: reflection, not proof -->
+        <div class="mb-8" style="border-left:2px solid var(--accent);padding-left:16px">
+          <p class="f-body" style="font-size:14px;color:var(--text-2);line-height:1.7">
+            The Qurʾān calls the wonders of creation <em>āyāt</em> — <em>signs</em> — the same word it uses for its own verses. Again and again it turns to the bee and the mountain, the sea and the sky, and asks us to look, and to think.
+          </p>
+          <p class="f-body mt-3" style="font-size:13px;color:var(--text-3);line-height:1.65">
+            These are offered for reflection, not as proofs. Scholars caution against reading scripture as a science textbook, and faith does not rest on it — science revises itself; the Book does not. What remains is the wonder: how often what it points to in the natural world rewards a closer look.
+          </p>
+        </div>
+
+        <!-- The signs -->
+        <div class="space-y-3 stagger">
+          <div v-for="(s,si) in SIGNS_DB" :key="s.id" class="verse-card">
+            <span class="verse-index">{{String(si+1).padStart(2,'0')}} / {{s.title.toUpperCase()}}</span>
+            <span class="verse-num num">{{s.reference.replace('Quran ','').toUpperCase()}}</span>
+            <div class="rule-soft mt-6 mb-4"></div>
+            <p class="sacred-text size-sm mb-4" dir="rtl" lang="ar">{{s.arabic}}</p>
+            <div class="rule-gold w-12 mb-3"></div>
+            <p class="f-display leading-snug mb-4" style="font-size:16px;font-weight:500;color:var(--text-2)" v-html="'&ldquo;' + trHtml(s.translation) + '&rdquo;'"></p>
+            <div class="rule-soft mb-3"></div>
+            <p class="kicker mb-2" style="color:var(--accent)">THE SIGN</p>
+            <p class="f-body" style="font-size:14px;color:var(--text-2);line-height:1.65">{{s.sign}}</p>
+            <div class="flex items-center justify-between mt-4">
+              <button @click="openReaderAt(s.surahId, s.ayah)" class="label hv-strike text-accent flex items-center gap-1.5">
+                READ IN CONTEXT
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="square" d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <button @click="shareVerse(s)" class="label hv-strike" style="color:var(--text-3)" aria-label="Share this sign as an image">SHARE ↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- ================= PRAYERS (Ṣalāh) ================= -->
       <div v-if="page==='prayers'" class="page-enter">
         <div class="masthead">
@@ -2050,6 +2110,12 @@
             <p class="tile-index">★ / PRAYERS</p>
             <p class="tile-title">The<br>Prayers<span class="text-accent">.</span></p>
             <p class="tile-sub num">DAILY 5 · SUNNAH · TAHAJJUD · ISTIKHĀRA</p>
+            <svg class="tile-arrow w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M7 17L17 7M9 7h8v8"/></svg>
+          </button>
+          <button @click="go('signs')" class="tile" style="grid-column:span 2">
+            <p class="tile-index">✦ / SIGNS</p>
+            <p class="tile-title">Signs in<br>Creation<span class="text-accent">.</span></p>
+            <p class="tile-sub num">THE BEE · IRON · THE SEAS · {{SIGNS_DB.length}} SIGNS</p>
             <svg class="tile-arrow w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="square" d="M7 17L17 7M9 7h8v8"/></svg>
           </button>
           <button @click="go('names')" class="tile">
@@ -2506,7 +2572,7 @@
           </div>
           <div class="rule-gold w-12 mt-6 mb-4"></div>
           <p class="kicker mb-2" style="color:var(--accent)">FULL TRANSLATION</p>
-          <p class="f-display italic" style="font-size:15px;font-weight:500;color:var(--text-2);line-height:1.55">"{{stripHtml(selectedWordVerse.translation)}}"</p>
+          <p class="f-display italic" style="font-size:15px;font-weight:500;color:var(--text-2);line-height:1.55">"<span v-html="trHtml(selectedWordVerse.translation)"></span>"</p>
           <button @click="vt(()=>selectedWordVerse=null)" class="btn btn-ghost btn-block mt-6">CLOSE</button>
         </div>
       </div>
@@ -4042,6 +4108,137 @@ var FEELING_DOOR = [
   {id:'guidance',  label:'Lost',     ar:'ٱلْهِدَايَة'},
   {id:'anger',     label:'Angry',    ar:'ٱلْغَضَب'}
 ];
+
+/* ===== SIGNS IN CREATION — āyāt kawniyya =====
+   Verses where the Qurʾān turns to the natural world. Arabic + Saheeh
+   International text fetched from the Quran.com API (the reader's own
+   source), so nothing here is hand-typed. Notes are reflections, not
+   claims of proof — see the framing on the page itself. */
+var SIGNS_DB = [
+  {
+    "id": "bee",
+    "title": "The Bee",
+    "titleAr": "ٱلنَّحْل",
+    "reference": "Quran 16:68-69",
+    "surahId": 16,
+    "ayah": 68,
+    "arabic": "وَأَوْحَىٰ رَبُّكَ إِلَى ٱلنَّحْلِ أَنِ ٱتَّخِذِى مِنَ ٱلْجِبَالِ بُيُوتًا وَمِنَ ٱلشَّجَرِ وَمِمَّا يَعْرِشُونَ ثُمَّ كُلِى مِن كُلِّ ٱلثَّمَرَٰتِ فَٱسْلُكِى سُبُلَ رَبِّكِ ذُلُلًا ۚ يَخْرُجُ مِنۢ بُطُونِهَا شَرَابٌ مُّخْتَلِفٌ أَلْوَٰنُهُۥ فِيهِ شِفَآءٌ لِّلنَّاسِ ۗ إِنَّ فِى ذَٰلِكَ لَـَٔايَةً لِّقَوْمٍ يَتَفَكَّرُونَ",
+    "translation": "And your Lord inspired to the bee, \"Take for yourself among the mountains, houses [i.e., hives], and among the trees and [in] that which they construct. Then eat from all the fruits and follow the ways of your Lord laid down [for you].\" There emerges from their bellies a drink, varying in colors, in which there is healing for people. Indeed in that is a sign for a people who give thought.",
+    "sign": "Honey has been prized as a remedy across history; modern study finds it genuinely antibacterial and wound-healing. The Qurʾān's command to the bee is in the feminine — and the foraging, honey-making bees of a hive are indeed its females."
+  },
+  {
+    "id": "water",
+    "title": "Water & Life",
+    "titleAr": "ٱلْمَاء",
+    "reference": "Quran 21:30",
+    "surahId": 21,
+    "ayah": 30,
+    "arabic": "أَوَلَمْ يَرَ ٱلَّذِينَ كَفَرُوٓا۟ أَنَّ ٱلسَّمَـٰوَٰتِ وَٱلْأَرْضَ كَانَتَا رَتْقًا فَفَتَقْنَـٰهُمَا ۖ وَجَعَلْنَا مِنَ ٱلْمَآءِ كُلَّ شَىْءٍ حَىٍّ ۖ أَفَلَا يُؤْمِنُونَ",
+    "translation": "Have those who disbelieved not considered that the heavens and the earth were a joined entity, and then We separated them and made from water every living thing? Then will they not believe?",
+    "sign": "Every living thing we know of depends on water, which makes up most of a living cell. The same verse says the heavens and the earth were once a single joined entity, then separated."
+  },
+  {
+    "id": "iron",
+    "title": "Iron",
+    "titleAr": "ٱلْحَدِيد",
+    "reference": "Quran 57:25",
+    "surahId": 57,
+    "ayah": 25,
+    "arabic": "لَقَدْ أَرْسَلْنَا رُسُلَنَا بِٱلْبَيِّنَـٰتِ وَأَنزَلْنَا مَعَهُمُ ٱلْكِتَـٰبَ وَٱلْمِيزَانَ لِيَقُومَ ٱلنَّاسُ بِٱلْقِسْطِ ۖ وَأَنزَلْنَا ٱلْحَدِيدَ فِيهِ بَأْسٌ شَدِيدٌ وَمَنَـٰفِعُ لِلنَّاسِ وَلِيَعْلَمَ ٱللَّهُ مَن يَنصُرُهُۥ وَرُسُلَهُۥ بِٱلْغَيْبِ ۚ إِنَّ ٱللَّهَ قَوِىٌّ عَزِيزٌ",
+    "translation": "We have already sent Our messengers with clear evidences and sent down with them the Scripture and the balance that the people may maintain [their affairs] in justice. And We sent down iron, wherein is great military might and benefits for the people, and so that Allāh may make evident those who support Him and His messengers unseen. Indeed, Allāh is Powerful and Exalted in Might.",
+    "sign": "Iron isn't made on Earth: it was forged inside ancient stars and scattered across space when they died, long before our world took shape. Of all the metals, it is the one civilisation is built on."
+  },
+  {
+    "id": "seas",
+    "title": "The Two Seas",
+    "titleAr": "ٱلْبَحْرَان",
+    "reference": "Quran 55:19-20",
+    "surahId": 55,
+    "ayah": 19,
+    "arabic": "مَرَجَ ٱلْبَحْرَيْنِ يَلْتَقِيَانِ بَيْنَهُمَا بَرْزَخٌ لَّا يَبْغِيَانِ",
+    "translation": "He released the two seas, meeting [one another]; Between them is a barrier so neither of them transgresses.",
+    "sign": "Where a river meets the sea, or two currents of different salinity and temperature meet, they can flow side by side with a visible boundary before they fully mix."
+  },
+  {
+    "id": "mountains",
+    "title": "The Mountains",
+    "titleAr": "ٱلْجِبَال",
+    "reference": "Quran 78:6-7",
+    "surahId": 78,
+    "ayah": 6,
+    "arabic": "أَلَمْ نَجْعَلِ ٱلْأَرْضَ مِهَـٰدًا وَٱلْجِبَالَ أَوْتَادًا",
+    "translation": "Have We not made the earth a resting place? And the mountains as stakes?",
+    "sign": "Geologists find that mountains have deep roots: the crust thickens far beneath them, so much of a mountain lies hidden below ground — the way a tent-peg holds fast by what is buried."
+  },
+  {
+    "id": "expanse",
+    "title": "The Expanding Heaven",
+    "titleAr": "ٱلسَّمَاء",
+    "reference": "Quran 51:47",
+    "surahId": 51,
+    "ayah": 47,
+    "arabic": "وَٱلسَّمَآءَ بَنَيْنَـٰهَا بِأَيْي۟دٍ وَإِنَّا لَمُوسِعُونَ",
+    "translation": "And the heaven We constructed with strength, and indeed, We are [its] expander.",
+    "sign": "A century ago astronomers discovered the universe itself is expanding, galaxies drifting ever apart — a cosmos still unfolding."
+  },
+  {
+    "id": "pairs",
+    "title": "Created in Pairs",
+    "titleAr": "ٱلْأَزْوَاج",
+    "reference": "Quran 51:49",
+    "surahId": 51,
+    "ayah": 49,
+    "arabic": "وَمِن كُلِّ شَىْءٍ خَلَقْنَا زَوْجَيْنِ لَعَلَّكُمْ تَذَكَّرُونَ",
+    "translation": "And of all things We created two mates [i.e., counterparts]; perhaps you will remember.",
+    "sign": "Pairing runs through creation — male and female, positive and negative charge, matter and antimatter. ‘Perhaps you will remember.’"
+  },
+  {
+    "id": "sky",
+    "title": "The Protected Sky",
+    "titleAr": "ٱلسَّقْف",
+    "reference": "Quran 21:32",
+    "surahId": 21,
+    "ayah": 32,
+    "arabic": "وَجَعَلْنَا ٱلسَّمَآءَ سَقْفًا مَّحْفُوظًا ۖ وَهُمْ عَنْ ءَايَـٰتِهَا مُعْرِضُونَ",
+    "translation": "And We made the sky a protected ceiling, but they, from its signs, are turning away.",
+    "sign": "The atmosphere and the Earth's magnetic field shield us — burning up meteors and turning back the harmful radiation of the sun."
+  },
+  {
+    "id": "stages",
+    "title": "Stages of Creation",
+    "titleAr": "ٱلْخَلْق",
+    "reference": "Quran 23:12-14",
+    "surahId": 23,
+    "ayah": 12,
+    "arabic": "وَلَقَدْ خَلَقْنَا ٱلْإِنسَـٰنَ مِن سُلَـٰلَةٍ مِّن طِينٍ ثُمَّ جَعَلْنَـٰهُ نُطْفَةً فِى قَرَارٍ مَّكِينٍ ثُمَّ خَلَقْنَا ٱلنُّطْفَةَ عَلَقَةً فَخَلَقْنَا ٱلْعَلَقَةَ مُضْغَةً فَخَلَقْنَا ٱلْمُضْغَةَ عِظَـٰمًا فَكَسَوْنَا ٱلْعِظَـٰمَ لَحْمًا ثُمَّ أَنشَأْنَـٰهُ خَلْقًا ءَاخَرَ ۚ فَتَبَارَكَ ٱللَّهُ أَحْسَنُ ٱلْخَـٰلِقِينَ",
+    "translation": "And certainly did We create man from an extract of clay. Then We placed him as a sperm-drop in a firm lodging [i.e., the womb]. Then We made the sperm-drop into a clinging clot, and We made the clot into a lump [of flesh], and We made [from] the lump, bones, and We covered the bones with flesh; then We developed him into another creation. So blessed is Allāh, the best of creators.",
+    "sign": "The Qurʾān names the human beginning as a sequence of stages, each becoming the next — an invitation to ponder how carefully we are formed."
+  },
+  {
+    "id": "depths",
+    "title": "The Deep Sea",
+    "titleAr": "ٱللُّجَّة",
+    "reference": "Quran 24:40",
+    "surahId": 24,
+    "ayah": 40,
+    "arabic": "أَوْ كَظُلُمَـٰتٍ فِى بَحْرٍ لُّجِّىٍّ يَغْشَىٰهُ مَوْجٌ مِّن فَوْقِهِۦ مَوْجٌ مِّن فَوْقِهِۦ سَحَابٌ ۚ ظُلُمَـٰتٌۢ بَعْضُهَا فَوْقَ بَعْضٍ إِذَآ أَخْرَجَ يَدَهُۥ لَمْ يَكَدْ يَرَىٰهَا ۗ وَمَن لَّمْ يَجْعَلِ ٱللَّهُ لَهُۥ نُورًا فَمَا لَهُۥ مِن نُّورٍ",
+    "translation": "Or [they are] like darknesses within an unfathomable sea which is covered by waves, upon which are waves, over which are clouds - darknesses, some of them upon others. When one puts out his hand [therein], he can hardly see it. And he to whom Allāh has not granted light - for him there is no light.",
+    "sign": "In the deep ocean, light fades layer by layer until all is dark; and internal waves roll between layers of water far below the waves we see on the surface."
+  },
+  {
+    "id": "fingertips",
+    "title": "The Fingertips",
+    "titleAr": "ٱلْبَنَان",
+    "reference": "Quran 75:3-4",
+    "surahId": 75,
+    "ayah": 3,
+    "arabic": "أَيَحْسَبُ ٱلْإِنسَـٰنُ أَلَّن نَّجْمَعَ عِظَامَهُۥ بَلَىٰ قَـٰدِرِينَ عَلَىٰٓ أَن نُّسَوِّىَ بَنَانَهُۥ",
+    "translation": "Does man think that We will not assemble his bones? Yes. [We are] Able [even] to proportion his fingertips.",
+    "sign": "Of the whole body, the verse singles out the fingertips — and the ridges there form a pattern unique to every single person who has ever lived."
+  }
+];
+var SIGNS_EPIGRAPH = {"reference": "Quran 41:53", "surahId": 41, "ayah": 53, "arabic": "سَنُرِيهِمْ ءَايَـٰتِنَا فِى ٱلْـَٔافَاقِ وَفِىٓ أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ ٱلْحَقُّ ۗ أَوَلَمْ يَكْفِ بِرَبِّكَ أَنَّهُۥ عَلَىٰ كُلِّ شَىْءٍ شَهِيدٌ", "translation": "We will show them Our signs in the horizons and within themselves until it becomes clear to them that it is the truth. But is it not sufficient concerning your Lord that He is, over all things, a Witness?"};
+
 
 var SOLACE_DB = [
   /* ANXIETY */
@@ -5897,7 +6094,10 @@ V.createApp({
        breaks. Falls back to a plain mutation where the API is absent. */
     function vt(mutate) {
       if (typeof document.startViewTransition !== 'function') { mutate(); return; }
-      document.startViewTransition(function () { mutate(); return V.nextTick(); });
+      var t = document.startViewTransition(function () { mutate(); return V.nextTick(); });
+      // A quick second tap skips the running transition and its promises reject
+      // with AbortError. That's expected behaviour, so don't surface it as an error.
+      t.ready.catch(function () {}); t.finished.catch(function () {});
     }
     function go(p) {
       try { if (window.navigator && window.navigator.vibrate) window.navigator.vibrate(8); } catch (e) {}
@@ -5954,6 +6154,13 @@ V.createApp({
     function stripHtml(s) {
       if (!s) return '';
       return String(s).replace(/<sup[^>]*>.*?<\/sup>/g, '').replace(/<[^>]+>/g, '').trim();
+    }
+    /* Translation for display: strip footnote markup, escape, then wrap the
+       translators' [bracketed] clarifications so CSS can soften them. The
+       words themselves are never altered. */
+    function trHtml(s) {
+      var t = stripHtml(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return t.replace(/\[([^\]]*)\]/g, '<span class="tr-br">[$1]</span>');
     }
 
     function getThemeLabel(id) {
@@ -6418,6 +6625,7 @@ V.createApp({
 
           var themeLabel = '';
           if (v.theme) { var t = SOLACE_THEMES.find(function (x) { return x.id === v.theme; }); if (t) themeLabel = 'WHEN YOU FEEL ' + t.label.toUpperCase(); }
+          if (!themeLabel && v.sign && v.title) themeLabel = 'A SIGN IN CREATION · ' + v.title.toUpperCase();
           var ref = (v.reference || '').replace('Quran ', 'QURʾĀN ').toUpperCase();
 
           ctx.textAlign = 'center';
@@ -6570,6 +6778,7 @@ V.createApp({
       FIGURES_DB: FIGURES_DB, FIGURE_CATEGORIES: FIGURE_CATEGORIES, SEERAH_DB: SEERAH_DB,
       SOLACE_THEMES: SOLACE_THEMES, SOLACE_DB: SOLACE_DB,
       FEELING_DOOR: FEELING_DOOR, feelSolace: feelSolace,
+      SIGNS_DB: SIGNS_DB, SIGNS_EPIGRAPH: SIGNS_EPIGRAPH, trHtml: trHtml,
       ADHKAR_MORNING_DB: ADHKAR_MORNING_DB, ADHKAR_EVENING_DB: ADHKAR_EVENING_DB,
       DUA_DB: DUA_DB, DUA_CATEGORIES: DUA_CATEGORIES,
       adhkarTime: adhkarTime, adhkarProgress: adhkarProgress, adhkarList: adhkarList,

@@ -1,7 +1,7 @@
 /* Noor service worker — offline-first caching for the shell + fonts.
    With Tailwind and Vue vendored locally and the Arabic fonts self-
    hosted, an installed Noor now boots and renders fully offline. */
-var CACHE = 'noor-v24';
+var CACHE = 'noor-v25';
 var SHELL = [
   './',
   './index.html',
@@ -22,7 +22,11 @@ var SHELL = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }));
+  // cache:'reload' bypasses the browser's HTTP cache, so a new SW version
+  // always caches the freshly deployed shell (not a 10-min-old copy).
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); }));
+  }));
   self.skipWaiting();
 });
 

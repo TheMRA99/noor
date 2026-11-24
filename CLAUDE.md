@@ -118,7 +118,7 @@ Motion tokens: `--ease-out-expo`, `--ease-in-out-expo`, `--ease-smooth`, `--ease
 - `onboarding` / `setup-name` — first-run name capture
 - `home` — greeting, daily verse, random-verse + solace shortcuts, continue reading, quick entries, daily reflection
 - `quran` — surah list with search + Meccan/Medinan filter — each row shows Arabic name, Latin name, italic gold *meaning*, revelation place, ayāt count
-- `reader` — ayah-by-ayah Arabic + transliteration (toggle) + Khattab translation + audio + bookmark; surah header shows the meaning prominently
+- `reader` — ayah-by-ayah Arabic + transliteration (toggle) + Saheeh International translation (translator [brackets] shown muted) + audio + bookmark; surah header shows the meaning prominently
 - `bookmarks` — saved verses
 - `names` — the 99 Names of Allah (grid)
 - `wisdom` — themed Quranic verses (patience / gratitude / mercy / faith / prayer / hope / knowledge / humility)
@@ -126,6 +126,7 @@ Motion tokens: `--ease-out-expo`, `--ease-in-out-expo`, `--ease-smooth`, `--ease
 - `stories` — 25 prophets from Ādam to Muḥammad ﷺ — short summary + lesson
 - `figures` — Companions, Women of Islam, Scholars (37 lives, category-chip filter)
 - `seerah` — 17 chronological events from the Prophet's ﷺ life (Year of the Elephant → Farewell Pilgrimage → his ﷺ passing)
+- `signs` — Signs in Creation: 11 verses on the natural world (bee, iron, the two seas, mountains, expanding heaven, pairs, protected sky, stages of creation, deep sea, fingertips, water) + 41:53 epigraph. `SIGNS_DB` Arabic + Saheeh text was fetched from the API, not hand-typed. Framed as reflection (tadabbur), explicitly NOT as scientific proof — keep it that way.
 - `solace` — verses for the heart, grouped by emotional state (15 themes: anxiety / grief / hardship / forgiveness / trust / fear / gratitude / nearness / doubt / illness / parents / provision / sleep / guidance / patience)
 - `library` — entry tiles to Names · Wisdom · Hadith · Stories · Figures · Seerah · Solace
 - `profile` — theme, reciter, name edit, clear data, maker's signature
@@ -157,8 +158,8 @@ Motion tokens: `--ease-out-expo`, `--ease-in-out-expo`, `--ease-smooth`, `--ease
 - `:focus-visible` rings show on keyboard nav only.
 
 ### API & audio
-- Surahs + ayahs: `https://api.quran.com/api/v4/verses/by_chapter/{id}?translations=131&words=true&word_fields=text_uthmani,transliteration&fields=text_uthmani,verse_key,verse_number`
-- Translation 131 = The Clear Quran (Dr. Mustafa Khattab); transliteration is built per-verse from `words[].transliteration.text`.
+- Surahs + ayahs: `https://api.quran.com/api/v4/verses/by_chapter/{id}?translations=20&words=true&word_fields=text_uthmani,transliteration&fields=text_uthmani,verse_key,verse_number`
+- Translation 20 = Saheeh International. (Khattab's Clear Quran, id 131, was withdrawn from the Quran.com API in 2026 — never point back at it.) Saheeh is also openly licensed on Tanzil (`en.sahih`, non-commercial with attribution), so it can be bundled offline later. Transliteration is built per-verse from `words[].transliteration.text`.
 - Audio: `https://everyayah.com/data/{subfolder}/{SSS}{AAA}.mp3` — five reciter choices (Alafasy default). One `<audio>` element driven imperatively by `playAyah` / `toggleAudio` / `stopAudio`.
 
 ---
