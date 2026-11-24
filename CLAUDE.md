@@ -46,8 +46,8 @@ Scripts in `package.json`:
 | Script | What it does |
 |--------|--------------|
 | `css` | `npx tailwindcss -i tailwind.input.css -o styles.css --config tailwind.config.js --minify` |
-| `build` | `npm run css && npm run copy-www && npx cap copy android` |
-| `copy-www` | copies `index.html`, `sw.js`, `styles.css`, `vendor/`, fonts, icons into `www/` |
+| `build` | `npm run css && npm run copy-www && npx cap sync android` (`build-ios` = same for iOS, macOS only) |
+| `copy-www` | `node scripts/copy-www.js` — cross-platform (the old `mkdir -p && cp` failed in Windows cmd). Copies exactly the referenced files **preserving paths** into `www/`, then fails loudly if any local reference in index.html / sw.js / manifest doesn't resolve. If you add an asset, add it to the `FILES` list there. |
 | `sync` | `npx cap sync android` (copy + update native deps) |
 | `open` | `npx cap open android` |
 | `add-android` | One-time Android platform add |
@@ -100,6 +100,10 @@ Defined in the `:root` / `.dark` blocks of `index.html`. **Single source of trut
 Motion tokens: `--ease-out-expo`, `--ease-in-out-expo`, `--ease-smooth`, `--ease-bounce`, `--dur-quick | med | slow`.
 
 ---
+
+## Content integrity (hadith)
+
+Hadith citations were audited against graded sources (Nov 2026) and five were corrected — mis-attributed collections, one weak wording, one weak hadith. Before adding any hadith: cite the actual collection + number, check its grade (al-Albānī / Shuʿayb al-Arnaʾūṭ etc.), and never add a weak or fabricated report (the About page promises this). Popular sayings like "the ink of the scholar…" or "whoever knows himself knows his Lord" are **not** hadith — don't use them even as unattributed reflections.
 
 ## Sacred Text Rules (NEVER VIOLATE)
 

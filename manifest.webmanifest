@@ -1,7 +1,7 @@
 {
   "name": "Noor — نور",
   "short_name": "Noor",
-  "description": "A reverent Islamic companion: Quran, 99 Names of Allah, wisdom, and remembrance.",
+  "description": "The Qurʾān, indexed by how you feel — plus the 99 Names, hadith, and daily remembrance. Private, ad-free, works offline.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -10,7 +10,11 @@
   "theme_color": "#0A0F0D",
   "lang": "en",
   "dir": "ltr",
-  "categories": ["education", "books", "lifestyle"],
+  "categories": [
+    "education",
+    "books",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "assets/favicon.png",
