@@ -32,3 +32,6 @@ Thumbs.db
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+
+# Landing page build tooling (taste-skill gate state, histories)
+site/.taste-skill/

@@ -76,6 +76,7 @@ noor/
 │   │   ├── KFGQPCUthmanicScriptHAFS.ttf   # Quranic Arabic (Uthmani Hafs)
 │   │   └── amiri-400.ttf, amiri-700.ttf, amiri-quran.ttf   # self-hosted Amiri faces
 │   ├── icon.png, adaptive-icon.png, splash-icon.png, favicon.png
+├── site/                   # launch landing page (static; links to ../ for the app). Built with the taste-skill kit: assets/ holds only the 19 kit files it loads, img/ real app screens
 └── www/                    # build output — git-ignored, created by npm run build
 ```
 
@@ -104,6 +105,8 @@ Motion tokens: `--ease-out-expo`, `--ease-in-out-expo`, `--ease-smooth`, `--ease
 ## Content integrity (hadith)
 
 Hadith citations were audited against graded sources (Nov 2026) and five were corrected — mis-attributed collections, one weak wording, one weak hadith. Before adding any hadith: cite the actual collection + number, check its grade (al-Albānī / Shuʿayb al-Arnaʾūṭ etc.), and never add a weak or fabricated report (the About page promises this). Popular sayings like "the ink of the scholar…" or "whoever knows himself knows his Lord" are **not** hadith — don't use them even as unattributed reflections.
+
+**English wording** follows Saheeh International, the credited translation: "Allah" for the name in all prose, "there is no deity but…" for *lā ilāha illā…*, and An-Nās 114:3 stays "the God of mankind". Choose the most accurate rendering on its merits, not on taste.
 
 ## Sacred Text Rules (NEVER VIOLATE)
 
